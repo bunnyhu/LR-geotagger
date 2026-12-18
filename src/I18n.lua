@@ -1,0 +1,176 @@
+-- Felületi szövegek (angol / magyar). A nyelv a Plug-in Manager beállításaiban választható.
+local Config = require 'Config'
+
+local I18n = {}
+
+local strings = {
+  en = {
+    -- közös
+    cancel = 'Cancel',
+    -- futás
+    no_selection = 'No photos selected.',
+    nothing_to_do = 'Nothing to do.\nNo GPS: %d\nAlready complete: %d',
+    progress_dir = 'Reading direction data...',
+    progress_item = '%d / %d photos',
+    done_title = 'GeoTagger finished',
+    sum_selected = 'Selected photos: %d',
+    sum_written = 'Written: %d photos',
+    sum_poi = 'Attractions found: %d (with direction: %d)',
+    sum_nogps = 'Skipped, no GPS: %d',
+    sum_complete = 'Skipped, already complete: %d',
+    sum_dir = 'Photos with direction data: %d / %d',
+    sum_cache = 'From cache: %d addresses, %d tiles | From network: %d addresses, %d tiles',
+    sum_failed = 'Failed: %d (%s)',
+    sum_overpass = 'Warning: %d attraction lookups failed (Overpass).',
+    sum_write_err = 'Write errors: %d fields (%s)',
+    sum_log = 'Log: %s',
+    sum_issues = 'Warnings/errors logged during this run: %d. Details: %s',
+    sum_keywords = 'Keywords added: %d / %d',
+    sum_kw_missing = 'Warning: %d keywords were not found on the photos after writing. See the log.',
+    sum_fatal = 'The run was aborted: the address service failed several times in a row. Please try again later.',
+    sum_canceled = 'You canceled the run, photos finished so far are saved.',
+    -- futtatási ablak
+    run_title = 'GeoTagger – run settings',
+    run_start = 'Start',
+    run_count = 'Photos to process (selected): %d',
+    lang_place = 'Place name language:',
+    lang_poi = 'Attraction name language:',
+    lang_hu_place = 'Hungarian (abroad: country in Hungarian, region and city in English)',
+    lang_hu_poi = 'Hungarian (abroad: Hungarian name if available, otherwise English)',
+    lang_en = 'English',
+    lang_local = 'Local language',
+    country_code = 'Write ISO country code (e.g. HU)',
+    overwrite = 'Overwrite filled fields',
+    poi_group = 'Attraction (POI) detection',
+    keyword_row = 'Also add as keyword',
+    google_row = 'Search Google Places',
+    google_note = '(fast, API key required)',
+    wiki_row = 'Search Wikipedia Geosearch',
+    wiki_note = '(fast, free)',
+    overpass_row = 'Search Overpass (OSM)',
+    overpass_note = '(slow, free but overloaded)',
+    use_dir = 'Use camera direction, if available',
+    radius_dir = 'Search radius with direction (m):',
+    radius_nodir = 'Search radius without direction (m):',
+    cache_dist = 'Cache distance (m):',
+    min_score = 'Detection threshold:',
+    far = '(far)',
+    near = '(near)',
+    -- általános beállítások
+    settings_title = 'GeoTagger settings',
+    save = 'Save',
+    section_title = 'GeoTagger – General settings',
+    syn_log_on = 'Logging: on',
+    syn_log_off = 'Logging: off',
+    contact_email = 'Contact e-mail:',
+    google_key = 'Google API key:',
+    exiftool_path = 'ExifTool path:',
+    browse = 'Browse...',
+    exiftool_pick = 'Select ExifTool',
+    exiftool_hint = 'If left empty, the plugin looks for ExifTool automatically.',
+    ui_language = 'Interface language:',
+    ui_language_note = 'Takes effect the next time the dialogs are opened.',
+    log_checkbox = 'Write detailed log (geotagger.log). Errors are always logged.',
+    show_log = 'Show log',
+    no_log_yet = 'No log file has been created yet.\nExpected location: %s',
+    clear_cache = 'Clear cache',
+    clear_confirm_title = 'Clear cache',
+    clear_confirm = 'Are you sure you want to delete the local cache (cache.json)?\nThe next run will query every location from the network again.',
+    clear_verb = 'Delete',
+    cleared = 'The cache was cleared successfully.',
+    made_by = 'Created by: Szabó Károly',
+  },
+  hu = {
+    cancel = 'Mégse',
+    no_selection = 'Nincs kijelölt kép.',
+    nothing_to_do = 'Nincs teendő.\nGPS nélkül: %d\nMár kitöltött: %d',
+    progress_dir = 'Irányadatok beolvasása...',
+    progress_item = '%d / %d kép',
+    done_title = 'GeoTagger kész',
+    sum_selected = 'Kijelölt képek: %d',
+    sum_written = 'Beírva: %d kép',
+    sum_poi = 'Nevezetességet találtam: %d (ebből iránnyal: %d)',
+    sum_nogps = 'GPS nélkül kihagyva: %d',
+    sum_complete = 'Már kitöltött, kihagyva: %d',
+    sum_dir = 'Irány-adat a képek közül: %d / %d',
+    sum_cache = 'Cache-ből: %d cím, %d csempe | Hálózatról: %d cím, %d csempe',
+    sum_failed = 'Sikertelen: %d (%s)',
+    sum_overpass = 'Figyelem: %d nevezetesség-lekérdezés nem sikerült (Overpass).',
+    sum_write_err = 'Írási hiba: %d mező (%s)',
+    sum_log = 'Napló: %s',
+    sum_issues = 'Ebben a futásban naplózott figyelmeztetés/hiba: %d. Részletek: %s',
+    sum_keywords = 'Kulcsszó felvéve: %d / %d',
+    sum_kw_missing = 'Figyelem: %d kulcsszó az írás után nem található a fotókon. Részletek a naplóban.',
+    sum_fatal = 'A futás megszakadt: a címszolgáltatás többször egymás után hibázott. Próbáld újra később.',
+    sum_canceled = 'A futást megszakítottad, az addig kész képek elmentve.',
+    run_title = 'GeoTagger – futtatási beállítások',
+    run_start = 'Indítás',
+    run_count = 'Feldolgozandó (kijelölt) képek száma: %d db',
+    lang_place = 'Helynevek nyelve:',
+    lang_poi = 'Nevezetességek nyelve:',
+    lang_hu_place = 'Magyar (külföldön: az ország magyarul, a megye és a város angolul)',
+    lang_hu_poi = 'Magyar (külföldön: magyar név, ha van, különben angol)',
+    lang_en = 'Angol',
+    lang_local = 'Helyi nyelv',
+    country_code = 'ISO országkód (pl. HU) beírása',
+    overwrite = 'Kitöltött mezők felülírása',
+    poi_group = 'Nevezetességek (POI) felismerése',
+    keyword_row = 'Kulcsszóként is felvesszük',
+    google_row = 'Keresés Google Places',
+    google_note = '(gyors, API-kulcs kell)',
+    wiki_row = 'Keresés Wikipédia Geosearch',
+    wiki_note = '(gyors, ingyenes)',
+    overpass_row = 'Keresés Overpass (OSM)',
+    overpass_note = '(lassú, ingyenes de túlterhelt)',
+    use_dir = 'Kamera irányának használata, ha van',
+    radius_dir = 'Keresési sugár iránnyal (m):',
+    radius_nodir = 'Keresési sugár irány nélkül (m):',
+    cache_dist = 'Cache-távolság (m):',
+    min_score = 'Érzékelés minimuma:',
+    far = '(Távoli)',
+    near = '(közeli)',
+    settings_title = 'GeoTagger beállítások',
+    save = 'Mentés',
+    section_title = 'GeoTagger – Általános beállítások',
+    syn_log_on = 'Naplózás: bekapcsolva',
+    syn_log_off = 'Naplózás: kikapcsolva',
+    contact_email = 'Kapcsolati e-mail:',
+    google_key = 'Google API-kulcs:',
+    exiftool_path = 'ExifTool útvonala:',
+    browse = 'Tallózás...',
+    exiftool_pick = 'ExifTool kiválasztása',
+    exiftool_hint = 'Üresen hagyva a plugin automatikusan keresi az ExifTool-t.',
+    ui_language = 'Felület nyelve:',
+    ui_language_note = 'A következő ablaknyitástól érvényes.',
+    log_checkbox = 'Részletes napló írása (geotagger.log). A hibák mindig naplózódnak.',
+    show_log = 'Napló megmutatása',
+    no_log_yet = 'Még nincs létrehozott naplófájl.\nVárható hely: %s',
+    clear_cache = 'Cache törlése',
+    clear_confirm_title = 'Cache törlése',
+    clear_confirm = 'Biztosan törlöd a helyi gyorsítótárat (cache.json)?\nA következő futáskor minden helyszín újra le lesz kérdezve a hálózatról.',
+    clear_verb = 'Törlés',
+    cleared = 'A gyorsítótár sikeresen törölve.',
+    made_by = 'Készítette: Szabó Károly',
+  },
+}
+
+function I18n.lang()
+  local l = Config.get().uiLanguage
+  if strings[l] then return l end
+  return 'en'
+end
+
+-- t('kulcs', ...): az aktuális felületi nyelvű szöveg, string.format-tal kitöltve
+function I18n.t(key, ...)
+  local s = strings[I18n.lang()][key] or strings.en[key] or key
+  if select('#', ...) > 0 then
+    local ok, r = pcall(string.format, s, ...)
+    if ok then return r end
+  end
+  return s
+end
+
+-- A hiányzó kulcsok kimutatásához (teszt)
+I18n.strings = strings
+
+return I18n

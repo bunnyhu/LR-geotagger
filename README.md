@@ -5,7 +5,7 @@
 
 Automatic IPTC geolocation and landmark recognition plug-in for Adobe Lightroom Classic. Based on the images' GPS coordinates (and, if available, camera direction data read using ExifTool), it fills in the country, state/province, city, location (`Sublocation`), caption (`Caption`), and optionally the keyword fields.
 
-![PLug-in Screenshot](https://github.com/bunnyhu/LR-geotagger/blob/master/_doc/preview_1.png)
+![PLug-in Screenshot](https://github.com/bunnyhu/LR-geotagger/blob/main/_doc/preview_1.png)
 
 ## Key Features
 
@@ -21,4 +21,4 @@ Automatic IPTC geolocation and landmark recognition plug-in for Adobe Lightroom 
 ## Installation and Requirements
 
 1. Download and extract the latest `zip file` from [Releases](https://github.com/bunnyhu/LR-geotagger/releases) to any location on your computer.
-2. Follow the steps described in the MANUAL.md (magyarul: MANUAL-HU.md) file.
+2. Follow the steps described in the ![MANUAL.md](https://github.com/bunnyhu/LR-geotagger/blob/main/src/MANUAL.md) or ![magyarul MANUAL-HU.md](https://github.com/bunnyhu/LR-geotagger/blob/main/src/MANUAL-HU.md) file.

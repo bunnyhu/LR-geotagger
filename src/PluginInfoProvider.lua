@@ -9,6 +9,7 @@ local LrPathUtils = import 'LrPathUtils'
 local Config = require 'Config'
 local Cache = require 'Cache'
 local Log = require 'Log'
+local GoogleQuota = require 'GoogleQuota'
 local T = require('I18n').t
 
 local bind = LrView.bind
@@ -29,6 +30,11 @@ local function loadIntoProps(props)
   props.uiLanguage = cfg.uiLanguage or 'en'
   props.contactEmail = cfg.contactEmail or ''
   props.googleApiKey = cfg.googleApiKey or ''
+  GoogleQuota.refresh()
+  props.googleQuota = cfg.googleQuota
+  props.googleUsed = cfg.googleUsed
+  props.googleReserve = cfg.googleReserve
+  props.googleWarnAt = cfg.googleWarnAt
   props.exiftoolPath = cfg.exiftoolPath or ''
   props.debugLog = cfg.debugLog and true or false
 end
@@ -38,6 +44,10 @@ local function saveFromProps(props)
   cfg.uiLanguage = (props.uiLanguage == 'hu') and 'hu' or 'en'
   cfg.contactEmail = props.contactEmail or ''
   cfg.googleApiKey = props.googleApiKey or ''
+  cfg.googleQuota = tonumber(props.googleQuota) or cfg.googleQuota
+  cfg.googleUsed = tonumber(props.googleUsed) or cfg.googleUsed
+  cfg.googleReserve = tonumber(props.googleReserve) or cfg.googleReserve
+  cfg.googleWarnAt = tonumber(props.googleWarnAt) or cfg.googleWarnAt
   cfg.exiftoolPath = props.exiftoolPath or ''
   cfg.debugLog = props.debugLog and true or false
   Log.setEnabled(cfg.debugLog)
@@ -110,6 +120,36 @@ return {
             value = bind 'googleApiKey',
             width_in_chars = 35,
           },
+        },
+
+        f:row {
+          spacing = f:control_spacing(),
+          f:static_text { title = T('google_quota'), alignment = 'right', width = LrView.share 'gt_label' },
+          f:edit_field { value = bind 'googleQuota', precision = 0, min = 0, max = 1000000, width_in_digits = 7 },
+        },
+
+        f:row {
+          spacing = f:control_spacing(),
+          f:static_text { title = T('google_used'), alignment = 'right', width = LrView.share 'gt_label' },
+          f:edit_field { value = bind 'googleUsed', precision = 0, min = 0, max = 1000000, width_in_digits = 7 },
+        },
+
+        f:row {
+          spacing = f:control_spacing(),
+          f:static_text { title = T('google_reserve'), alignment = 'right', width = LrView.share 'gt_label' },
+          f:edit_field { value = bind 'googleReserve', precision = 0, min = 0, max = 100000, width_in_digits = 7 },
+        },
+
+        f:row {
+          spacing = f:control_spacing(),
+          f:static_text { title = T('google_warn'), alignment = 'right', width = LrView.share 'gt_label' },
+          f:edit_field { value = bind 'googleWarnAt', precision = 0, min = 0, max = 1000000, width_in_digits = 7 },
+        },
+
+        f:row {
+          spacing = f:control_spacing(),
+          f:static_text { title = '', width = LrView.share 'gt_label' },
+          f:static_text { title = T('google_quota_hint'), font = '<system/small>', width_in_chars = 60, height_in_lines = 3 },
         },
 
         f:row {

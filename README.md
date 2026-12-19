@@ -15,6 +15,7 @@ Automatic IPTC geolocation and landmark recognition plug-in for Adobe Lightroom 
   - **Wikipedia Geosearch API:** fast, free, keyless search for landmarks with Wikipedia articles.
   - **Overpass API (OSM):** detailed hiking and field points (springs, lookouts, rest areas) with multi-server fallback, though it is regularly overloaded and slow.
 - **Direction-aware scoring:** Reads the `GPSImgDirection` data via ExifTool and prioritizes landmarks in the camera's line of sight.
+- **Manual Geocode data:** Add location informations to the photos without GPS information.
 - **Local cache:** Stores previously queried addresses, tiles, and points of interest (`pois`) locally, minimizing network traffic and API costs.
 
 ## Installation and Requirements

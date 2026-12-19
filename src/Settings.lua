@@ -10,6 +10,8 @@ local LrFileUtils = import 'LrFileUtils'
 local Cache = require 'Cache'
 local Log = require 'Log'
 local Config = require 'Config'
+local GoogleQuota = require 'GoogleQuota'
+local Countries = require 'Countries'
 local Direction = require 'Direction'
 local T = require('I18n').t
 
@@ -72,6 +74,7 @@ function Settings.showRunDialog(totalPhotos)
           spacing = f:control_spacing(),
           row(T('keyword_row'), f:checkbox { title = '', value = bind 'addKeyword' }),
           row(T('google_row'), f:checkbox { title = T('google_note'), value = bind 'useGoogle' }),
+          row('', f:static_text { title = T('run_google_left', GoogleQuota.remaining()), font = '<system/small>' }),
           row(T('wiki_row'), f:checkbox { title = T('wiki_note'), value = bind 'useWiki' }),
           row(T('overpass_row'), f:checkbox { title = T('overpass_note'), value = bind 'usePoi' }),
           row(T('use_dir'), f:checkbox { title = '', value = bind 'useDirection' }),
@@ -120,6 +123,90 @@ function Settings.showRunDialog(totalPhotos)
       return true
     end
     return false
+  end)
+end
+
+-- Kézi kitöltés ablaka (GPS nélküli képekhez). Visszatér: az értékek táblája, vagy nil (Mégse)
+local MANUAL_KEYS = {
+  'manualUsePoi', 'manualPoi', 'manualUseState', 'manualState', 'manualUseCity', 'manualCity',
+  'manualUseCountry', 'manualCountry', 'manualUseCountryCode', 'manualCountryCode', 'manualOverwrite', 'manualAddKeyword',
+}
+
+function Settings.showManualDialog(noGpsCount, totalCount)
+  return LrFunctionContext.callWithContext('GeoTagger.manual', function(context)
+    local prefs = Config.get()
+    local props = LrBinding.makePropertyTable(context)
+    for _, k in ipairs(MANUAL_KEYS) do props[k] = prefs[k] end
+
+    local f = LrView.osFactory()
+    local bind = LrView.bind
+    local share = LrView.share
+
+    -- Az országlista nyelve a helynevek nyelve; 'local' esetén angol
+    local countryLang = (prefs.language == 'hu') and 'hu' or 'en'
+
+    -- Ország név <-> kód összekapcsolás (a kézzel beírt és a listából választott érték is működik)
+    props:addObserver('manualCountry', function(properties, key, newValue)
+      local code = Countries.codeOf(newValue)
+      if code then
+        if properties.manualCountryCode ~= code then properties.manualCountryCode = code end
+        if not properties.manualUseCountryCode then properties.manualUseCountryCode = true end
+        if not properties.manualUseCountry then properties.manualUseCountry = true end
+      end
+    end)
+    props:addObserver('manualCountryCode', function(properties, key, newValue)
+      local code = tostring(newValue or ''):gsub('^%s+', ''):gsub('%s+$', ''):upper()
+      if #code == 2 and Countries.isCode(code) and tostring(properties.manualCountry or ''):match('^%s*$') then
+        properties.manualCountry = Countries.nameOf(code, countryLang)
+        properties.manualUseCountry = true
+      end
+    end)
+
+    -- Jelölőnégyzet + szövegmező: a mező csak bejelölt állapotban szerkeszthető
+    local function fieldRow(useKey, textKey, label)
+      return f:row {
+        f:checkbox { title = label, value = bind(useKey), width = share('mlbl') },
+        f:edit_field { value = bind(textKey), enabled = bind(useKey), width_in_chars = 34 },
+      }
+    end
+
+    local contents = f:column {
+      bind_to_object = props,
+      spacing = f:control_spacing(),
+      fill_horizontal = 1,
+      f:static_text { title = T('manual_info', noGpsCount or 0, totalCount or 0), font = '<system/bold>' },
+      f:separator { fill_horizontal = 1 },
+      fieldRow('manualUsePoi', 'manualPoi', T('manual_poi')),
+      fieldRow('manualUseState', 'manualState', T('manual_state')),
+      fieldRow('manualUseCity', 'manualCity', T('manual_city')),
+      f:row {
+        f:checkbox { title = T('manual_country'), value = bind 'manualUseCountry', width = share('mlbl') },
+        f:combo_box { value = bind 'manualCountry', enabled = bind 'manualUseCountry',
+                      items = Countries.names(countryLang), width_in_chars = 32 },
+      },
+      f:row {
+        f:checkbox { title = T('manual_country_code'), value = bind 'manualUseCountryCode', width = share('mlbl') },
+        f:edit_field { value = bind 'manualCountryCode', enabled = bind 'manualUseCountryCode', width_in_chars = 4 },
+        f:static_text { title = T('manual_country_hint'), enabled = false },
+      },
+      f:separator { fill_horizontal = 1 },
+      f:checkbox { title = T('manual_keyword'), value = bind 'manualAddKeyword' },
+      f:checkbox { title = T('manual_overwrite'), value = bind 'manualOverwrite' },
+    }
+
+    local result = LrDialogs.presentModalDialog {
+      title = T('manual_title'),
+      contents = contents,
+      actionVerb = T('manual_start'),
+      cancelVerb = T('cancel'),
+    }
+    if result ~= 'ok' then return nil end
+    local values = {}
+    for _, k in ipairs(MANUAL_KEYS) do
+      values[k] = props[k]
+      prefs[k] = props[k]  -- az utoljára használt értékek megmaradnak
+    end
+    return values
   end)
 end
 

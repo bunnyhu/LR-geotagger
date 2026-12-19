@@ -7,6 +7,7 @@ local JSON = require 'JSON'
 local Geo = require 'Geo'
 local Scoring = require 'Scoring'
 local Log = require 'Log'
+local GoogleQuota = require 'GoogleQuota'
 
 local Geocoder = {}
 
@@ -341,6 +342,8 @@ function Geocoder.googlePlaces(lat, lon, radius, lang, apiKey, cc)
     tostring(status), resp and #resp or 0, tostring(resp and resp:sub(1, 600):gsub('%s+', ' ') or 'nil')))
 
   if status == 200 and resp then
+    local left = GoogleQuota.consume()
+    Log.info('Google keret: még ' .. tostring(left) .. ' kérés')
     local ok, data = pcall(JSON.decode, resp)
     if ok and type(data) == 'table' then
       local out = {}

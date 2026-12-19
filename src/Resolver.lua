@@ -3,6 +3,7 @@
 local Geocoder = require 'Geocoder'
 local Scoring = require 'Scoring'
 local Cache = require 'Cache'
+local GoogleQuota = require 'GoogleQuota'
 local Log = require 'Log'
 
 local Resolver = {}
@@ -21,6 +22,8 @@ function Resolver.new(cfg)
     cache = Cache.load(),
     overpassErrors = 0,
     overpassDisabled = false,
+    googleBlocked = false,   -- a keret fogytán a Google keresés erre a futásra leállt
+    googleCalls = 0,         -- Google kérések ebben a futásban
     stats = {
       addrCache = 0,
       addrNet = 0,
@@ -185,7 +188,13 @@ function Resolver:resolve(item)
       if gPois then
         Log.info(string.format('Google Places CACHE-böl (%d találat, %.5f, %.5f)', #gPois, item.lat, item.lon))
         for _, p in ipairs(gPois) do cands[#cands + 1] = p end
+      elseif self.googleBlocked or not GoogleQuota.canCall() then
+        if not self.googleBlocked then
+          self.googleBlocked = true
+          Log.warn(string.format('Google Places leállítva erre a futásra: a hátralévő keret (%d) elérte a tartalékot', GoogleQuota.remaining()))
+        end
       elseif cfg.googleApiKey and cfg.googleApiKey ~= '' then
+        self.googleCalls = self.googleCalls + 1
         Log.info(string.format('Google Places hívás indul (%.5f, %.5f, %d m, nyelv: %s)',
           item.lat, item.lon, radius, tostring(effPoiLang)))
         local fetched, gErr = Geocoder.googlePlaces(item.lat, item.lon, radius, effPoiLang, cfg.googleApiKey, cc)
@@ -196,7 +205,14 @@ function Resolver:resolve(item)
           for _, p in ipairs(fetched) do
             if not p.h and not p.e then needEn = true break end
           end
+          if needEn and not GoogleQuota.canCall() then
+            -- Nincs keret az angol tartalék-lekérdezésre: a találat nem kerül cache-be, hogy később újra próbálható legyen
+            needEn = false
+            cacheable = false
+            self.googleBlocked = true
+          end
           if needEn then
+            self.googleCalls = self.googleCalls + 1
             local en, enErr = Geocoder.googlePlaces(item.lat, item.lon, radius, 'en', cfg.googleApiKey)
             if en then
               for _, p in ipairs(fetched) do

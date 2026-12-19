@@ -20,7 +20,20 @@ Config.defaults = {
   exiftoolPath = '',        -- üresen hagyva automatikusan keresi
   debugLog = false,         -- részletes (INFO) napló; a hibák mindig a naplóba kerülnek
   useWiki = true,           -- nevezetesség keresése (Wikipédia Geosearch)
+  -- Kézi kitöltés (GPS nélküli képekhez); az utoljára használt értékek megmaradnak
+  manualUsePoi = false, manualPoi = '',
+  manualUseState = false, manualState = '',
+  manualUseCity = false, manualCity = '',
+  manualUseCountry = false, manualCountry = '',
+  manualUseCountryCode = false, manualCountryCode = '',
+  manualOverwrite = false,  -- a már kitöltött mezőket felülírja-e
+  manualAddKeyword = true,  -- a látványosság nevét kulcsszóként is felveszi
   useGoogle = false,        -- nevezetesség keresése (Google Places API)
+  googleQuota = 5000,       -- havi ingyenes keret (kérés)
+  googleUsed = 0,           -- eddig elhasznált kérések ebben a hónapban (a Google konzol állása szerint átírható)
+  googleReserve = 10,       -- ennyi hátralévő kérésnél a Google keresés leáll
+  googleWarnAt = 250,       -- ennyi hátralévő kérés alatt figyelmeztetés az összegzésben
+  googlePeriod = '',        -- melyik hónaphoz tartozik a számláló (ÉÉÉÉ-HH)
   googleApiKey = '',        -- Google Maps Platform Places API (New) kulcs
 }
 

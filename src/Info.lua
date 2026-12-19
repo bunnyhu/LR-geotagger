@@ -8,7 +8,8 @@ return {
   LrPluginInfoUrl = 'https://github.com/bunnyhu/LR-geotagger',
   LrLibraryMenuItems = {
     { title = 'GeoTagger: Write location data to selected photos', file = 'GeoTag.lua' },
+    { title = 'GeoTagger: Fill in location data manually (photos without GPS)', file = 'ManualTag.lua' },
   },
 
-  VERSION = { major = 1, minor = 1, revision = 6, build = 17 },
+  VERSION = { major = 1, minor = 3, revision = 1, build = 21 },
 }

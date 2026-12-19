@@ -1,183 +1,182 @@
 # GeoTagger – Lightroom Classic Plug-in
 
-An automatic IPTC location and landmark plug-in for Adobe Lightroom Classic. Based on the photos' GPS coordinates (and, when available, the camera direction read with ExifTool), it fills in Country, ISO Country Code, State/Province, City, Sublocation, Title, Caption and optionally keywords. For photos without GPS, a separate command lets you enter the data manually.
+Automatic IPTC geocoding and landmark recognition plug-in for Adobe Lightroom Classic. Based on the photos' GPS coordinates (and camera direction data read via ExifTool, if available), it fills in the Country, ISO Country Code, State/Province, City, `Sublocation`, `Title`, `Caption`, and optionally keyword fields. For photos without GPS data, you can use a separate command to enter location data manually.
 
-## Key features
+## Key Features
 
-* **Reverse geocoding:** with the OpenStreetMap Nominatim API (country, region, city).
-* **Landmark (POI) search – freely combinable sources:**
-  * **Google Places API (New):** recommended! Fast, accurate results with localized names (needs an API key; free only within limits).
-  * **Wikipedia Geosearch API:** fast, free, key-less search for landmarks that have an article.
-  * **Overpass API (OSM):** detailed hiking and field points (springs, lookouts, rest areas), with multi-server fallback; also regularly overloaded and slow.
-* **Direction-aware scoring:** reads `GPSImgDirection` through ExifTool and prefers landmarks in the camera's viewing direction.
-* **Separate languages for place names and landmarks:** city/region/country and the landmark name can use different languages (Hungarian, English, local language).
-* **Title and Caption written automatically:** if a landmark is found it becomes the `Title`, and the `Caption` is `landmark, city, country` (without state/region).
-* **Manual fill for photos without GPS:** a separate menu command with checkable fields, a country list and a country code.
-* **English and Hungarian UI:** the interface language is chosen in the Plug-in Manager (default: English).
-* **Local cache (`cache.json`):** stores previously looked-up addresses, tiles and landmarks (`pois`) locally, minimizing network traffic and API costs. For empty results it uses a tighter cache distance (20 m), so walking a bit further triggers a new attempt.
-* **Quick pre-run dialog:** every run shows the number of selected photos and lets you adjust the run options.
-* **Google quota tracking:** the plug-in tracks the used and remaining requests of the monthly Google Places free quota, stops the Google search below a reserve, and reports the status in the summary.
-* **Automatic error log:** every warning and error goes into the log file without manual reporting; the summary at the end tells you if any occurred.
+* **Reverse Geocoding:** Powered by the OpenStreetMap Nominatim API (country, state/province, city).
+* **Landmark Search (POI) – freely combinable sources:**
+  * **Google Places API (New):** recommended! Fast, accurate results in your chosen language (requires an API key and is free only up to a monthly limit).
+  * **Wikipedia Geosearch API:** fast, free, key-free search for landmarks that have a Wikipedia article.
+  * **Overpass API (OSM):** detailed hiking and outdoor points (springs, viewpoints, rest areas) with multi-server fallback, though it is frequently overloaded and slow.
+* **Direction-aware scoring:** reads `GPSImgDirection` via ExifTool and prioritizes landmarks in the camera's line of sight.
+* **Separate languages for place names and landmarks:** the city/state/country and the landmark name can use different languages (Hungarian, English, or local language).
+* **Automatic Title and Caption:** if a landmark is found, it becomes the `Title`, and the `Caption` is formatted as `landmark, city, country`.
+* **Manual entry for photos without GPS:** separate menu command with checkable fields, a country dropdown list, and ISO country code support.
+* **Hungarian and English interface:** the UI language can be selected in the Plug-in Manager (default: English).
+* **Local cache (`cache.json`):** stores previously queried addresses, tiles, and landmarks (`pois`) locally, minimizing network traffic and API costs.
+* **Pre-run quick dialog:** displays the number of selected photos before each run and lets you adjust run options.
+* **Google quota tracking:** the plug-in tracks used and remaining requests from the Google Places monthly free tier, stops Google searches when reaching the reserve threshold, and reports the status in the summary.
+* **Automatic error log:** all warnings and errors are recorded in the log file without needing manual reporting; the end-of-run summary indicates if any occurred.
 
-## Installation and requirements
+## Installation and Requirements
 
-1. Unzip the `zip file` downloaded from [Releases](https://github.com/bunnyhu/LR-geotagger/releases) to any location on your computer.
-2. In Lightroom Classic open **File > Plug-in Manager...**.
-3. Click **Add** and select the `folder` where you extracted the zip.
-4. *(Recommended)* Install **ExifTool** to read camera direction data. If it is on the system `PATH`, the plug-in finds it automatically; otherwise set its path in the Plug-in Manager. https://exiftool.org
+1. Extract the downloaded `zip file` from [Releases](https://github.com/bunnyhu/LR-geotagger/releases) to any folder on your computer.
+2. In Lightroom Classic, open **File > Plug-in Manager...**.
+3. Click the **Add** button and select the `folder` where you extracted the zip file.
+4. *(Recommended)* Install **ExifTool** to read camera direction data. If it is in your system `PATH`, the plug-in will find it automatically; otherwise, you can specify its path in the Plug-in Manager. https://exiftool.org
 
 ## Usage
 
-Two entries are available in the **Library > Plug-in Extras** menu:
+Two menu items are available under **Library > Plug-in Extras** (menu item names are always in English):
 
-* **GeoTagger: Write location data to selected photos** – fills in location data from the coordinates of the selected photos that have GPS data.
-* **GeoTagger: Fill in location data manually (photos without GPS)** – writes the data you provide to the selected photos that have no GPS data.
+* **GeoTagger: Write location data to selected photos** – fills in location data for selected photos that have GPS coordinates.
+* **GeoTagger: Fill in location data manually (photos without GPS)** – writes manually entered location data to selected photos that do not have GPS coordinates.
 
-General settings (interface language, e-mail, API key, ExifTool, log, cache) are in **File > Plug-in Manager...** after selecting GeoTagger.
+General settings (interface language, email, API key, ExifTool path, logging, cache) are available in **File > Plug-in Manager...** after selecting GeoTagger.
 
 ### Workflow (from GPS)
 
 1. Select one or more photos with GPS data in Lightroom.
-2. Start **Library > Plug-in Extras > GeoTagger: Write location data to selected photos**.
-3. In the **run settings** dialog check the number of selected photos, choose the options you want and click **Start**.
-4. At the end, the summary dialog shows how many photos were done, how many landmarks and keywords were added, what was skipped, and whether warnings were logged.
+2. Run **Library > Plug-in Extras > GeoTagger: Write location data to selected photos**.
+3. In the **run settings** dialog, verify the number of selected photos, choose your preferred options, and click **Start**.
+4. At the end, the summary dialog shows how many photos were processed, how many landmarks and keywords were added, what was skipped, and whether any warnings were logged.
 
-Photos without GPS are skipped by this command.
+Photos without GPS data are skipped by this command.
 
-## Run settings in detail
+## Run Settings in Detail
 
-These parameters can be set in the pre-run dialog (the plug-in remembers the last values):
+The following parameters can be configured in the pre-run dialog (the plug-in remembers your last used values):
 
 | Setting | Description |
 | :--- | :--- |
-| **Place name language** | Language of country, region and city names: `Hungarian` (Hungarian names in Hungary; abroad the country in Hungarian, region and city in English/local), `English` or `Local language`. |
-| **Attraction name language** | Language of the landmark name, independent of the place names: `Hungarian` (Hungarian name in Hungary; abroad the Hungarian name if one exists, otherwise English), `English` or `Local language` (the language of that country). |
-| **Cache distance (m)** | (Default: `150`) Within this distance the plug-in reuses previously looked-up, locally stored address and landmark data without any new network request. |
-| **Landmark search (Google Places)** | Searches prominent attractions through the Google Places API (New). Fast and accurate, but needs your own API key. |
-| **Landmark search (Wikipedia)** | Searches places with articles through the Wikipedia Geosearch API. Fast, free, no key. Abroad it also uses the Wikipedia of that country's language. |
-| **Landmark search (Overpass)** | Searches more detailed field points (e.g. spring, lookout, rest area) on the OpenStreetMap Overpass servers. May be slower than the other two sources. |
-| **Use camera direction** | (Default: On) If the photo's EXIF data contains the camera heading (`GPSImgDirection`), the plug-in prefers landmarks in that viewing direction. |
-| **Search radius with direction (m)** | (Default: `400`) How far to look for landmarks when the photo has direction data. |
-| **Search radius without direction (m)** | (Default: `150`) How far to look for landmarks when there is no direction data. A tighter value, so distant, irrelevant places are not picked. |
-| **Minimum landmark score** | (Default: `0.35`) The acceptance threshold between **Far** (low number, permissive) and **Near** (higher number, strict). The plug-in scores each candidate by distance, direction match and importance. If even the best candidate does not reach the value, `Sublocation` stays empty. **Important:** even with a low value (e.g. `0.10`) **the nearby candidate is always preferred**; the slider only defines the lowest score the plug-in still accepts when no closer, better place exists. |
-| **Overwrite filled fields** | When on, it rebuilds all affected fields from the current run (if no landmark is found, the old `Title` and `Sublocation` are cleared too). When off, already filled fields are skipped. |
-| **Add the landmark name as a keyword** | If a landmark is found, its name is also added to the photo's Lightroom keywords. The plug-in verifies the keyword after writing and reports in the summary and the log if one did not end up on a photo. |
-| **Write ISO country code (e.g. HU)** | When on, fills the IPTC `ISO Country Code` field with a two-letter code (e.g. `HU`, `AT`). |
+| **Place names language** | Language for country, state/province, and city names: `Hungarian` (Hungarian names in Hungary; abroad, the country in Hungarian and the state/city in English/local), `English`, or `Local language`. |
+| **Landmarks language** | Language for landmark names, independent of place names: `Hungarian` (Hungarian in Hungary; abroad, Hungarian if available, otherwise English), `English`, or `Local language` (the language of that country). |
+| **Cache distance (m)** | (Default: `150`) Within this distance, the plug-in reuses previously queried and locally stored address and landmark data without making new network requests. |
+| **Search landmarks (Google Places)** | Uses the Google Places API (New) to find notable landmarks. Fast and accurate, but requires your own API key. |
+| **Search landmarks (Wikipedia)** | Uses the Wikipedia Geosearch API to find locations with Wikipedia articles. Fast, free, and requires no key. Abroad, it also queries the local-language Wikipedia of that country. |
+| **Search landmarks (Overpass)** | Searches OpenStreetMap Overpass servers for detailed outdoor points (e.g., springs, viewpoints, rest areas). Can be slower than the other two sources. |
+| **Use camera direction** | (Default: On) If the photo's EXIF data contains camera orientation (`GPSImgDirection`), the plug-in prioritizes landmarks in that line of sight. |
+| **Search radius with direction (m)** | (Default: `400`) Distance within which to search for landmarks when direction data is available. |
+| **Search radius without direction (m)** | (Default: `150`) Distance within which to search for landmarks when no direction data is available. A tighter value to avoid distant, irrelevant locations. |
+| **Landmark detection threshold** | (Default: `0.35`) The acceptance threshold between **Distant** (low number, permissive) and **Close** (higher number, strict). The plug-in scores every candidate by distance, direction match, and prominence. If even the best match does not reach this threshold, `Sublocation` is left empty. **Important:** even with a low value (e.g., `0.10`), **a closer match is always preferred** – the slider only sets the minimum score the plug-in will accept if no closer, better location is found. |
+| **Overwrite filled fields** | When enabled, completely rebuilds all affected fields based on the current run (if no landmark is found, existing `Title` and `Sublocation` values are also cleared). When disabled, already populated fields are skipped. |
+| **Add landmark name as keyword** | If a landmark is found, adds its name to the photo's Lightroom keywords as well. The plug-in verifies the keyword after writing and reports it in the summary and log if it could not be applied. |
+| **Write ISO country code (e.g., HU)** | When enabled, fills in the IPTC `ISO Country Code` field with the two-letter country code (e.g., `HU`, `AT`). |
 
-### Which fields are written?
+### Which Fields Are Written?
 
 | Field | Content |
 | :--- | :--- |
-| `Country` | Country name in the Place name language |
+| `Country` | Country name according to the Place names language |
 | `ISO Country Code` | Two-letter country code (if enabled) |
-| `State/Province` | Region / state |
-| `City` | City / town |
-| `Sublocation` | Name of the landmark found |
-| `Title` | Name of the landmark found (if any) |
-| `Caption` | `landmark, city, country` (without a landmark: `city, country`; no region) |
-| Keyword | Landmark name (if enabled) |
+| `State/Province` | County / state / province |
+| `City` | City / town / municipality |
+| `Sublocation` | Name of the found landmark |
+| `Title` | Name of the found landmark (if found) |
+| `Caption` | `landmark, city, country` (without landmark: `city, country`; state/province is excluded) |
+| Keyword | Name of the found landmark (if enabled) |
 
-## Manual fill for photos without GPS
+## Manual Entry for Photos Without GPS
 
-If photos have no GPS data (for example, they were shot with an older camera or one without GPS), you can enter the location data by hand.
+If photos lack GPS data (for example, taken with an older camera or one without GPS), you can enter location data manually.
 
-1. Select the photos (a mix of GPS and non-GPS photos is fine; the plug-in only touches those without GPS).
-2. **Library > Plug-in Extras > GeoTagger: Fill in location data manually (photos without GPS)**.
-3. The dialog shows at the top how many photos without GPS are among the selected ones.
-4. Each field has a checkbox. **Only fields that are checked and non-empty are written.** Photos that have GPS data are never touched by this command.
+1. Select the photos (you can mix photos with and without GPS; the plug-in only modifies those without GPS).
+2. Run **Library > Plug-in Extras > GeoTagger: Fill in location data manually (photos without GPS)**.
+3. The dialog shows at the top how many photos without GPS are among your selection.
+4. Every field has a checkbox next to it. **Only fields that are checked and non-empty will be written.** Photos that have GPS data are left untouched.
 
-| Field | Note |
+| Field | Notes |
 | :--- | :--- |
-| **Attraction** | Becomes the `Sublocation` and the `Title`; optionally a keyword as well. |
-| **Region / state** | `State/Province`. |
+| **Landmark** | Written to `Sublocation` and `Title`; optionally also as a keyword. |
+| **State / Province** | `State/Province`. |
 | **City** | `City`. |
-| **Country** | A drop-down list that you can also type into. The list follows the **Place name language** (Hungarian or English; English when set to "local language"). |
-| **Country code** | Two-letter ISO code (e.g. `HU`). |
-| **Keyword** | Also add the attraction name as a keyword. |
-| **Overwrite filled fields** | When off, fields that are already filled stay as they are; when on, the values you entered replace them. |
+| **Country** | Dropdown list, also editable. The list follows the **Place names language** (Hungarian or English; defaults to English when set to "Local language"). |
+| **Country code** | Two-letter ISO code (e.g., `HU`). |
+| **Keyword** | Adds the landmark name as a keyword as well. |
+| **Overwrite filled fields** | When disabled, already filled fields are preserved; when enabled, the entered values overwrite them. |
 
-### How country and country code work together
+### Country and Country Code Linking
 
-* If you pick the country from the list, or type its name (recognized in both Hungarian and English, case-insensitive), the **country code is filled in automatically** and both checkboxes are turned on.
-* If you type only the country code (e.g. `at`) and the country field is empty, the **country name is filled in** in the current list language. If the country is already filled in, the plug-in does not change it.
-* The plug-in converts the code to upper case. An invalid code (not two letters, or not a known ISO code) produces an error message and nothing is written.
-* The Caption uses the full country name, not the code.
+* If you select a country from the dropdown or type its name (recognized in both Hungarian and English, case-insensitive), the **country code is filled in automatically**, and both checkboxes are checked.
+* If you only type a country code (e.g., `at`) and the country field is empty, the **country name is filled in** using the current list language. If the country field is already filled, the plug-in does not overwrite it.
+* The country code is automatically converted to uppercase. If an invalid code is entered (not two letters, or an unknown ISO code), an error message is shown and nothing is written.
+* The Caption uses the full country name, not the country code.
 
-### Caption in manual fill
+### Caption in Manual Mode
 
-The `Caption` consists of the attraction, the city and the country, just as in the GPS-based path. Where you do not overwrite a field, the value already on the photo is used, so the Caption never contradicts the other fields. If you provided no attraction, city or country name, no Caption is created (a country code alone does not create one).
+The `Caption` is built from the landmark, city, and country, just like in GPS mode. Where a field is not overwritten, the value already present on the photo is used so the Caption remains consistent with the other fields. If no landmark, city, or country name is provided, no Caption is created (a country code alone does not create one).
 
-The plug-in remembers the values you entered last.
+The plug-in remembers your most recently entered values.
 
-## General settings (Plug-in Manager)
+## General Settings (Plug-in Manager)
 
-Under **File > Plug-in Manager...**, after selecting GeoTagger, you find the rarely changed settings and the maintenance actions:
+Under **File > Plug-in Manager...**, selecting GeoTagger gives access to less frequently changed settings and maintenance actions:
 
-* **Interface language / Felület nyelve:** `English` (default) or `Magyar`. The menu item names always stay in English.
-* **Contact e-mail:** goes into the `User-Agent` header of Nominatim and Overpass requests (recommended for courtesy and more reliable access).
-* **Google API key:** the key for Places API (New). It is stored only in Lightroom's preferences and never written to the log.
-* **ExifTool path:** if left empty, the plug-in tries to find it on the system. If it is installed elsewhere, use the *Browse...* button to set the file path.
-* **Write log:** when on, it also writes a detailed run log for troubleshooting. Warnings and errors are always logged, even with this off (`geotagger.log` in `%APPDATA%\Adobe\Lightroom\GeoTagger\`).
-* **Show log** *(button)*: opens the folder of `geotagger.log` in the file manager.
-* **Clear cache** *(button)*: deletes the local cache (`cache.json`), so every place is looked up from the network again on the next run.
+* **Interface language:** `English` (default) or `Magyar` (Hungarian). Menu item names always remain in English.
+* **Contact email:** included in the Nominatim and Overpass `User-Agent` header (recommended for etiquette and more reliable access).
+* **Google API key:** your key for Places API (New). Stored only in Lightroom's preferences and never written to the log file.
+* **ExifTool path:** if left blank, the plug-in attempts to locate it automatically on your system. If installed elsewhere, use the *Browse...* button to select the executable path.
+* **Write log:** when enabled, writes a detailed run log for debugging. Warnings and errors are always logged even when this option is off (`geotagger.log` in `%APPDATA%\Adobe\Lightroom\GeoTagger\`).
+* **Show log** *(button)*: opens the folder containing `geotagger.log` in your file manager.
+* **Clear cache** *(button)*: deletes the local cache (`cache.json`), so all locations will be queried fresh from the network on the next run.
 
-> **About the cache after updates:** if a new version changes the content of the cache, the plug-in discards the old addresses and landmarks on its own. This is independent of the plug-in's version number, so you usually do not need to delete anything by hand. If you still meet an outdated name (for example in the wrong language), the **Clear cache** button fixes it.
+> **About the cache after updates:** if a new version changes the cache format, the plug-in automatically discards old addresses and landmarks. This is independent of the plug-in version number, so you usually do not need to clear it manually. However, if you ever encounter an outdated name (e.g., in the wrong language), clicking **Clear cache** will resolve it.
 
-## Creating and restricting a Google API key
+### Request Count Tracking (Quota)
 
-Using **Google Places API (New)** requires your own Google Cloud API key. The plug-in requests fields of at most the **Pro** category (`FieldMask: places.displayName,places.location,places.types`), which under Google's pricing valid from 2025 gives **5,000 free requests per month**, reset on the first day of the month (9:00 Hungarian time). [Please verify!](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing)
+The plug-in counts how many Google requests you have used in the current month and calculates the remaining balance from your monthly quota. Every sent, successful (HTTP 200) request increments the counter by one; cached results and failed responses are not counted.
 
-### 1. Set up the project and billing
+* **Remaining requests:** displayed under the Google option in the run dialog, and the end-of-run summary shows both the requests used in that run and the remaining balance.
+* **Automatic reset:** on the 1st of each month (matching Google's billing cycle, around 9:00 AM CET/Hungarian time), the counter resets to zero.
+* **Safety stop:** when the remaining balance reaches the *reserve* threshold (default: 10), Google search stops for the rest of the run while other sources (Wikipedia, Overpass) continue working, and this is noted in the summary. It remains paused on subsequent runs until the quota increases (either next month or via manual adjustment).
+* **Warning:** below the *warning threshold* (default: 250), the summary displays a separate line alerting you that your quota is running low.
+* **Settings (Plug-in Manager):** monthly free quota (default: 5,000), **requests used so far** (enter the current value shown in Google Cloud Console under *APIs & Services > Places API (New) > Metrics*), reserve threshold, and warning threshold. The plug-in calculates the remaining requests automatically.
+* **Important:** the counter is an estimate and only tracks requests made by this plug-in. If you use the same key in another app or if Google's billing cycle differs, adjust the used count manually. Google's actual billing always takes precedence.
 
-1. Sign in to the [Google Cloud Console](https://console.cloud.google.com/).
-2. In the top bar, create a new project (e.g. `GeoTagger`).
-3. Link a billing account (**Billing**) to the project. Google requires this to activate the API, but within the free tier no money is charged.
+## Creating and Restricting a Google API Key
 
-### 2. Enable the required API
+To use the **Google Places API (New)**, you need your own Google Cloud API key. The plug-in requests fields falling at most under the **Pro** tier (`FieldMask: places.displayName,places.location,places.types`), which under Google's 2025 pricing provides **5,000 free requests per month** and resets on the 1st of each month at 9:00 AM Hungarian time. [Verify here!](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing)
 
-1. In the left menu choose **APIs & Services > Library**.
-2. Find and **Enable** **Places API (New)**.
-   * *The current GeoTagger version needs only **Places API (New)**; the other map APIs (Routes, Maps SDK, Address Validation, etc.) do not need to be enabled.*
+### 1. Set Up a Project and Billing
 
-### 3. Create and restrict the API key (important!)
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a new project from the top bar (e.g., `GeoTagger`).
+3. Link a **Billing** account to the project. Google requires this to activate the API, though you will not be charged as long as you stay within the free tier.
+
+### 2. Enable the Required API
+
+1. In the left sidebar, go to **APIs & Services > Library**.
+2. Search for and **Enable** **Places API (New)**.
+   * *The current version of GeoTagger only requires **Places API (New)**; you do not need to enable any other Maps APIs (Routes, Maps SDK, Address Validation, etc.).*
+
+### 3. Create and Restrict the API Key (Important!)
 
 1. Go to **APIs & Services > Credentials**.
-2. Click **+ Create Credentials > API key** and copy the key.
-3. Click the key's name to edit it, and under **API restrictions** choose **Restrict key**.
-4. In the drop-down select only **Places API (New)** (optionally *Geocoding API* if you want to use it later), then click **Save**.
-5. It is worth setting a quota limit and an alert if you do not want to pay.
+2. Click **+ Create Credentials > API key** and copy the generated key.
+3. Click the key's name to edit it, and under **API restrictions**, select **Restrict key**.
+4. From the dropdown list, select only **Places API (New)** (optionally *Geocoding API* if you plan to use it later), then click **Save**.
+5. It is recommended to set up quota limits and budget alerts if you want to avoid any unexpected charges.
 
-### Request tracking (quota)
-
-The plug-in counts how many Google requests you have used this month and calculates the remaining amount from the monthly quota. Every request that is sent and succeeds (HTTP 200) increases the counter by one; results served from the cache do not count, and neither do failed responses.
-
-* **Remaining requests:** shown in the run dialog below the Google option, and the summary at the end shows the requests of that run and the remaining amount.
-* **Automatic reset:** on the first day of the month (matching Google's billing period, around 9:00 Hungarian time) the counter resets to zero.
-* **Stopping:** when the remaining amount reaches the *reserve* (default: 10), the Google search stops for the rest of that run, the other sources (Wikipedia, Overpass) keep working, and the summary reports it. It stays blocked in later runs until the quota grows (new month or manual edit).
-* **Warning:** below the *warning threshold* (default: 250) the summary adds a separate line that the quota is running low.
-* **Settings (Plug-in Manager):** monthly free quota (default: 5,000), **requests used so far** (enter the current value shown on the Google side, in the Google Cloud console: *APIs & Services > Places API (New) > Metrics*), reserve, warning threshold. The plug-in calculates the remaining amount.
-* **Important:** the counter is an estimate and only counts your own requests. If you use the key in other programs too, or Google's billing period differs, adjust the used value by hand. Google's actual billing is always authoritative.
-
-### 4. Enter the key in Lightroom
+### 4. Enter the Key in Lightroom
 
 1. Open **File > Plug-in Manager...** and select GeoTagger.
 2. Paste the key into the **Google API key** field.
 
-## Good to know
+## Good to Know
 
-* **Las Vegas and "Paradise":** most of the Las Vegas Strip is legally not in the city of Las Vegas but in an unincorporated town called Paradise. The map data follows this, so depending on the exact position of the photo the city field may sometimes say Paradise. Similar differences can occur in the outer districts of other large cities.
-* **Missing region name:** in some countries the region appears under a different name in the address data (for example in Hungary the county is in the `county` field); the plug-in checks several fields.
-* **Data sources:** the terms of use and rate limits of OpenStreetMap, Wikipedia and Google apply. The plug-in sends at most one request per second to Nominatim.
+* **Missing region name:** in some countries, the administrative region appears under a different field name in address data (for example, counties in Hungary use the `county` field); the plug-in checks multiple fields.
+* **Data sources:** the terms of service and rate limits of OpenStreetMap, Wikipedia, and Google apply. The plug-in sends at most one request per second to Nominatim.
 
 ## Troubleshooting
 
-* **Slow run:** the Overpass API servers are sometimes overloaded (HTTP 502 / timeout). If only **Google Places** or **Wikipedia** is enabled, processing usually finishes in seconds.
-* **Log file:** warnings and errors are always logged. For a detailed log, turn on **Write log** in the Plug-in Manager, then click **Show log**.
-* **No direction data:** check that ExifTool is installed and its path is correct. The diagnostic lines in the log show what the plug-in found.
-* **A keyword did not appear:** the summary dialog tells you if a keyword was not found on a photo after writing; details are in the log.
-* **Name in the wrong language:** a cache left over from an earlier run can cause it; clear the cache.
+* **Slow execution:** Overpass API servers are occasionally overloaded (HTTP 502 / timeout). If only **Google Places** or **Wikipedia** is enabled, processing typically completes in seconds.
+* **Log file:** warnings and errors are always logged. For detailed logging, enable **Write log** in the Plug-in Manager, then click **Show log**.
+* **No direction data:** verify that ExifTool is installed and its path is correct. Diagnostic lines in the log will show what the plug-in detected.
+* **Keyword does not appear:** the summary dialog notifies you if a keyword could not be found on a photo after writing; details are recorded in the log.
+* **Wrong language name:** this can be caused by a cached entry from a previous run; clear the cache.
 
 ## About
 
-* **Software architect:** Károly Szabó
+* **Software architect:** Karoly Szabo
 * **Source Code & Download:** [https://github.com/bunnyhu/LR-geotagger](https://github.com/bunnyhu/LR-geotagger)

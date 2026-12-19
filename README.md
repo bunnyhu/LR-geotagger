@@ -11,7 +11,7 @@ Automatic IPTC geolocation and landmark recognition plug-in for Adobe Lightroom 
 
 - **Reverse Geocoding:** (country, county/state, city).
 - **Point of Interest (POI) Search – freely combinable sources:**
-  - **Google Places API (New):** recommended! Fast, accurate, localized results.
+  - **Google Places API (New):** recommended! Fast, accurate, localized results. The API usage is counted, and send warning if the limit is close.
   - **Wikipedia Geosearch API:** fast, free, keyless search for landmarks with Wikipedia articles.
   - **Overpass API (OSM):** detailed hiking and field points (springs, lookouts, rest areas) with multi-server fallback, though it is regularly overloaded and slow.
 - **Direction-aware scoring:** Reads the `GPSImgDirection` data via ExifTool and prioritizes landmarks in the camera's line of sight.

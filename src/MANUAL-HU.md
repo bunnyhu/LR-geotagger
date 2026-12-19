@@ -11,10 +11,10 @@ Automatikus IPTC helymeghatározó és nevezetesség-felismerő bővítmény Ado
   * **Overpass API (OSM):** részletes túra- és terepi pontok (források, kilátók, pihenők), több szerveres fallbackkel, ezzel együtt rendszeresen túlterhelt és lassú.
 * **Irányérzékeny pontozás:** ExifTool-on keresztül kiolvassa a `GPSImgDirection` adatot, és a kamera látóirányában lévő nevezetességeket részesíti előnyben.
 * **Külön nyelv a helyneveknek és a nevezetességeknek:** a város/megye/ország és a nevezetesség neve eltérő nyelvű lehet (magyar, angol, helyi nyelv).
-* **Title és Caption automatikusan:** ha talál nevezetességet, az lesz a `Title`, a `Caption` pedig `nevezetesség, város, ország` alakú (megye/tartomány nélkül).
+* **Title és Caption automatikusan:** ha talál nevezetességet, az lesz a `Title`, a `Caption` pedig `nevezetesség, város, ország` alakú.
 * **Kézi kitöltés GPS nélküli képekre:** külön menüparancs, bejelölhető mezőkkel, országlistával és országkóddal.
 * **Magyar és angol felület:** a kezelőfelület nyelve a Plug-in Managerben választható (alapérték: angol).
-* **Helyi gyorsítótár (`cache.json`):** a már lekérdezett címeket, csempéket és nevezetességeket (`pois`) helyben eltárolja, minimalizálva a hálózati forgalmat és az API-költségeket. Üres találatoknál szűkebb (20 m) cache-távolságot használ, hogy arrébb sétálva újra próbálkozzon.
+* **Helyi gyorsítótár (`cache.json`):** a már lekérdezett címeket, csempéket és nevezetességeket (`pois`) helyben eltárolja, minimalizálva a hálózati forgalmat és az API-költségeket.
 * **Futás előtti gyors ablak:** minden indításkor megmutatja a kijelölt képek számát, és engedi állítani a futási opciókat.
 * **Google keret-nyilvántartás:** a plugin nyilvántartja a Google Places havi ingyenes keretéből elhasznált és hátralévő kéréseket, a tartalék alatt leállítja a Google keresést, és az összegzésben jelzi az állást.
 * **Automatikus hibanapló:** minden figyelmeztetés és hiba bekerül a naplófájlba, kézi jelentés nélkül; a futás végi összegzés jelzi, ha volt ilyen.
@@ -123,6 +123,17 @@ A **File > Plug-in Manager...** menüpont alatt a GeoTagger-t kiválasztva megta
 
 > **Frissítés után a cache-ről:** ha egy új verzió a cache tartalmát módosítja, a plugin a régi címeket és nevezetességeket magától eldobja. Ez független a plugin verziószámától, ezért általában nem kell kézzel törölni. Ha mégis elavult (például rossz nyelvű) névvel találkozol, a **Cache törlése** gomb megoldja.
 
+### Kérésszám-nyilvántartás (keret)
+
+A plugin számolja, hány Google kérést használtál el a hónapból, és ebből a havi keretből kiszámolja a hátralévőt. Minden elküldött, sikeres (HTTP 200) kérés eggyel növeli a számlálót; a cache-ből kiszolgált találat nem számít, a hibás válasz sem.
+
+* **Hátralévő kérések:** a futtatási ablakban a Google opció alatt látható, a futás végi összegzésben pedig az adott futás kérései és a hátralévő mennyiség is szerepel.
+* **Automatikus visszaállás:** a hónap első napján (a Google számlázási időszakával egyezően, kb. magyar idő szerint 9:00) a számláló nullázódik.
+* **Leállás:** ha a hátralévő mennyiség eléri a *tartalékot* (alapérték: 10), a Google keresés az adott futás hátralévő részére leáll, a többi forrás (Wikipédia, Overpass) tovább dolgozik, és az összegzés jelzi. Következő futásnál is tiltva marad, amíg a keret nem nő (hónapváltás vagy kézi átírás).
+* **Figyelmeztetés:** a *figyelmeztetési küszöb* (alapérték: 250) alatt az összegzés külön sorban jelzi, hogy fogy a keret.
+* **Beállítások (Plug-in Manager):** havi ingyenes keret (alapérték: 5 000), **eddig elhasznált kérések** (ide a Google oldalán, a Google Cloud konzolban látható aktuális értéket írd be: *APIs & Services > Places API (New) > Metrics*), tartalék, figyelmeztetési küszöb. A hátralévő mennyiséget a plugin számolja.
+* **Fontos:** a számláló becslés, csak a saját kéréseidet számolja. Ha a kulcsot más programban is használod, vagy a Google számlázási időszaka eltér, igazítsd kézzel az elhasznált értéket. A Google tényleges számlázása mindig mérvadó.
+
 ## Google API-kulcs létrehozása és korlátozása
 
 A **Google Places API (New)** használatához saját Google Cloud API-kulcsra van szükség. A plugin maximum **Pro** kategóriába eső mezőt kéri le (`FieldMask: places.displayName,places.location,places.types`), ami a Google 2025-től érvényes árazása szerint havi **5 000 ingyenes kérést** biztosít és a hónap első napján, magyar idő szerint 9 órakor nullázódik. [ellenőrizd!](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing)
@@ -147,17 +158,6 @@ A **Google Places API (New)** használatához saját Google Cloud API-kulcsra va
 4. A legördülő listából jelöld be kizárólag a **Places API (New)** tételt (opcionálisan a *Geocoding API*-t, ha később használni szeretnéd), majd kattints a **Save** gombra.
 5. Érdemes kvótakorlátot és figyelmeztetést beállítani, ha nem akarunk fizetni.
 
-### Kérésszám-nyilvántartás (keret)
-
-A plugin számolja, hány Google kérést használtál el a hónapból, és ebből a havi keretből kiszámolja a hátralévőt. Minden elküldött, sikeres (HTTP 200) kérés eggyel növeli a számlálót; a cache-ből kiszolgált találat nem számít, a hibás válasz sem.
-
-* **Hátralévő kérések:** a futtatási ablakban a Google opció alatt látható, a futás végi összegzésben pedig az adott futás kérései és a hátralévő mennyiség is szerepel.
-* **Automatikus visszaállás:** a hónap első napján (a Google számlázási időszakával egyezően, kb. magyar idő szerint 9:00) a számláló nullázódik.
-* **Leállás:** ha a hátralévő mennyiség eléri a *tartalékot* (alapérték: 10), a Google keresés az adott futás hátralévő részére leáll, a többi forrás (Wikipédia, Overpass) tovább dolgozik, és az összegzés jelzi. Következő futásnál is tiltva marad, amíg a keret nem nő (hónapváltás vagy kézi átírás).
-* **Figyelmeztetés:** a *figyelmeztetési küszöb* (alapérték: 250) alatt az összegzés külön sorban jelzi, hogy fogy a keret.
-* **Beállítások (Plug-in Manager):** havi ingyenes keret (alapérték: 5 000), **eddig elhasznált kérések** (ide a Google oldalán, a Google Cloud konzolban látható aktuális értéket írd be: *APIs & Services > Places API (New) > Metrics*), tartalék, figyelmeztetési küszöb. A hátralévő mennyiséget a plugin számolja.
-* **Fontos:** a számláló becslés, csak a saját kéréseidet számolja. Ha a kulcsot más programban is használod, vagy a Google számlázási időszaka eltér, igazítsd kézzel az elhasznált értéket. A Google tényleges számlázása mindig mérvadó.
-
 ### 4. Kulcs megadása a Lightroomban
 
 1. Nyisd meg a **File > Plug-in Manager...** ablakot, és válaszd ki a GeoTagger-t.
@@ -165,7 +165,6 @@ A plugin számolja, hány Google kérést használtál el a hónapból, és ebb�
 
 ## Tudnivalók
 
-* **Las Vegas és „Paradise”:** a Las Vegas Strip nagy része jogilag nem Las Vegas városban, hanem a Paradise nevű, önkormányzat nélküli településen fekszik. A térképadatok ezt követik, ezért a város mezőben a kép pontos helyétől függően néha Paradise szerepelhet. Hasonló eltérések más nagyvárosok külső kerületeinél is előfordulhatnak.
 * **Régiónév hiánya:** egyes országokban a térség a címadatban eltérő néven szerepel (például Magyarországon a megye `county` mezőben); a plugin több mezőt is megvizsgál.
 * **Adatforrások:** az OpenStreetMap, a Wikipédia és a Google használati feltételei és kérésszám-korlátai érvényesek. A Nominatim felé a plugin másodpercenként legfeljebb egy kérést küld.
 

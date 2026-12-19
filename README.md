@@ -21,4 +21,4 @@ Automatic IPTC geolocation and landmark recognition plug-in for Adobe Lightroom 
 ## Installation and Requirements
 
 1. Download and extract the latest `zip file` from [Releases](https://github.com/bunnyhu/LR-geotagger/releases) to any location on your computer.
-2. Follow the steps described in the ![MANUAL.md](https://github.com/bunnyhu/LR-geotagger/blob/main/src/MANUAL.md) or ![magyarul MANUAL-HU.md](https://github.com/bunnyhu/LR-geotagger/blob/main/src/MANUAL-HU.md) file.
+2. Follow the steps described in the [MANUAL.md](https://github.com/bunnyhu/LR-geotagger/blob/main/src/MANUAL.md) or [magyarul MANUAL-HU.md](https://github.com/bunnyhu/LR-geotagger/blob/main/src/MANUAL-HU.md) file.
